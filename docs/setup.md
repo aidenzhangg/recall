@@ -67,6 +67,17 @@ With accounts on Supabase, Recall AI runs through `supabase/functions/ai`, so th
 4. Delete the `VITE_AI_KEY` line from `extension/.env.local`. The production build refuses to run while it is there, because anything in that file ends up inside the extension.
 5. Run `npm run build --prefix extension` and reload the extension.
 
+### Hugging Face as a backup (optional)
+
+Groq answers every request first. If Groq fails (down, rate limited or a retired model) and an `HF_TOKEN` secret is set, the same request goes to Hugging Face Inference Providers instead. Without `HF_TOKEN` nothing changes.
+
+1. Hugging Face gives free accounts no inference credits. Buy credits or subscribe to PRO at huggingface.co/settings/billing.
+2. At huggingface.co/settings/tokens create a **fine-grained** token with only the **Make calls to Inference Providers** permission.
+3. In Supabase open **Edge Functions**, then **Secrets**, and add it as `HF_TOKEN`. Optional: `HF_MODEL` (default `openai/gpt-oss-120b:cheapest`) and `HF_VISION_MODEL` (default `google/gemma-4-31B-it:cheapest`).
+4. Deploy `supabase/functions/ai/index.ts` again.
+
+A Groq failure is written to the function's logs even when Hugging Face answers. To use only Hugging Face, leave out `GROQ_API_KEY`.
+
 ## Camera focus
 
 Open **Focus** and switch on **Camera focus**. It works in the side panel. Chrome cannot show its camera question inside a side panel, so the first time Recall shows **Allow camera**, which opens a tab where Chrome asks once; choose Allow and camera focus turns on in the panel by itself. The first start also downloads Google's face-landmark model (a few megabytes), so it needs a connection that one time.
@@ -169,13 +180,13 @@ After installing or updating, reload Recall at chrome://extensions and approve t
 Recall is a student project, provided as is with no warranty. Read this before putting anything sensitive in it.
 
 - **Your notes and progress** are saved only to your account in the Supabase project the builder connected. Whoever owns that project can read them. Nothing study-related is written to the device; only your sign-in session and the light/dark setting are kept in the browser.
-- **AI.** Your questions, the relevant parts of your notes, quiz questions and written answers go from your browser to the Recall AI Edge Function in the builder's Supabase project, then to Groq, and are handled under Groq's terms and privacy policy. Do not put personal, confidential or exam-restricted material in your notes. With Chrome's on-device model, nothing leaves the computer.
+- **AI.** Your questions, the relevant parts of your notes, quiz questions and written answers go from your browser to the Recall AI Edge Function in the builder's Supabase project, then to Groq, and are handled under Groq's terms and privacy policy. If the builder has turned on the Hugging Face backup, a request Groq cannot answer goes to Hugging Face and the partner host it picks, under their terms instead. Do not put personal, confidential or exam-restricted material in your notes. With Chrome's on-device model, nothing leaves the computer.
 - **Camera.** Frames are processed in memory on your computer to get face landmarks and are then discarded. No image, video or face data is saved, uploaded, or used to identify anyone. The only request made is the one-time download of the model file from Google. Turning the switch off stops the camera.
 - **The AI key** belongs to whoever built the extension and is kept in their Supabase project as a secret. It is not in the extension, and users do not enter one. Recall AI needs an account; guests do not get it.
 - **Accounts (optional backend).** Email, name, a salted PBKDF2 password hash and your progress snapshot are stored on whichever backend and database you or the host configure. Whoever runs that backend can read the stored notes. This application does not encrypt data at rest.
 - **Site blocker.** The list of sites is saved to your account, not the device. While blocking is on, Chrome holds the active rules; signing out clears them. No browsing history is recorded or sent.
 - **Accuracy.** AI answers, hints, marks and generated questions can be wrong. The attention percentage is an estimate of where your face points, not a measure of focus. Do not rely on either for grades, assessment or anything medical.
-- Recall collects no analytics. Its only server-side code is the Recall AI Edge Function in the builder's Supabase project. It is not affiliated with Google, Groq, OpenRouter, OpenAI, Supabase or AWS.
+- Recall collects no analytics. Its only server-side code is the Recall AI Edge Function in the builder's Supabase project. It is not affiliated with Google, Groq, Hugging Face, OpenRouter, OpenAI, Supabase or AWS.
 
 ## Privacy and limits
 

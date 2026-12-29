@@ -77,7 +77,7 @@ Frames are never saved or sent, and nothing identifies who you are.
 | Part | Built with |
 | --- | --- |
 | Extension | React 19, TypeScript, Vite, Chrome Manifest V3 |
-| AI | Supabase Edge Function (Deno) calling Groq (`gpt-oss-120b`, plus a vision model for pictures) |
+| AI | Supabase Edge Function (Deno) calling Groq (`gpt-oss-120b`, plus a vision model for pictures), with Hugging Face as an optional backup |
 | Accounts and data | Supabase Auth (email and Google via a Google Cloud OAuth client), PostgreSQL |
 | Camera focus | MediaPipe Face Landmarker, running in the browser |
 | PDFs | pdf.js to read, jsPDF to write |
