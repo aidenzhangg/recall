@@ -152,6 +152,12 @@ function App() {
     setNotes(text); setNoteName('Pasted notes'); setImportReport(null)
     setQuestions([]); setAnswers([]); resetSession(); setQuizOrigin('')
   }
+  // Adding from the chat keeps the notes, quiz and review already there; importing on the Notes page replaces them.
+  const addingFile = useRef(false)
+  function chooseFile(add: boolean) { addingFile.current = add; inputRef.current?.click() }
+  function addNotes(text: string, name = 'Pasted notes') {
+    setNotes(appendMaterial(notes, text)); setNoteName(notes.trim() ? 'My notes' : name); setImportReport(null)
+  }
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -165,6 +171,7 @@ function App() {
       const text = pdf ? pdf.text : await file.text()
       if (text.length > 200000) { setError('Use material under 200,000 characters.'); return }
       if (!text.trim()) { setError('No readable text found in this file.'); return }
+      if (addingFile.current && notes.trim()) { addNotes(text, file.name); return }
       generationId.current++; setGenerating(false)
       setQuestions([]); setAnswers([]); resetSession(); setReview([]); setQuizOrigin(''); setFocusTopic('')
       setNotes(text); setNoteName(file.name)
@@ -282,7 +289,7 @@ function App() {
     <div hidden={shown !== 'Focus'}><FocusTimer key={account?.user.id ?? 'guest'} onComplete={recordStudyDay} onSession={setFocusLocked} onBlock={blockForFocus} /></div>
     {shown === 'Notes' && <section className="content" aria-labelledby="notes-title">
       <div className="page-heading"><h2 id="notes-title">Notes</h2></div>
-      <div className="material-panel"><div className="material-heading"><NavIcon name="Notes" /><div><strong>{words ? noteName : 'Add course notes'}</strong><p>PDF, TXT or Markdown, up to 20 MB</p></div></div><button className="secondary" disabled={importing} onClick={() => inputRef.current?.click()}>{importing ? 'Importing...' : words ? 'Replace material' : 'Import material'}</button></div>
+      <div className="material-panel"><div className="material-heading"><NavIcon name="Notes" /><div><strong>{words ? noteName : 'Add course notes'}</strong><p>PDF, TXT or Markdown, up to 20 MB</p></div></div><button className="secondary" disabled={importing} onClick={() => chooseFile(false)}>{importing ? 'Importing...' : words ? 'Replace material' : 'Import material'}</button></div>
       {importReport && importReport.name === noteName && <div className="import-report" role="status"><p>{importReport.pages ? `${importReport.pages} pages processed / ` : ''}{words.toLocaleString()} words extracted. Review the text below.</p>{importReport.warnings.length > 0 && <details open><summary>Some PDF content may be missing</summary><ul>{importReport.warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></details>}</div>}
       <div className="editor"><div className="field-heading"><label htmlFor="notes">Paste or edit notes</label><span>{words} words</span></div><textarea id="notes" maxLength={200000} value={notes} onChange={e => editNotes(e.target.value)} placeholder="Paste definitions, notes, or a topic you want to review" /></div>
       <button className="primary" disabled={!notes.trim() || importing} onClick={() => navigate('Practice')}>Make a quiz</button>
@@ -311,7 +318,7 @@ function App() {
         </>}
       </>}
     </section>}
-    {shown === 'Tutor' && <section className="content" aria-label="Recall AI"><HintCoach key={sessionKey} questions={questions} current={questionIndex} notes={notes} token={account?.token} subjects={account ? profile.subjects ?? [] : []} chats={account ? chats : []} onChats={account ? setChats : undefined} onSignIn={() => navigate('Profile')} />{questions.length > 0 && <div className="quiz-tools"><button className="text-button" onClick={() => navigate('Practice')}>Back to your quiz</button></div>}</section>}
+    {shown === 'Tutor' && <section className="content" aria-label="Recall AI"><HintCoach key={sessionKey} questions={questions} current={questionIndex} notes={notes} noteName={noteName} words={words} importing={importing} onAddNotes={addNotes} onUpload={() => chooseFile(true)} token={account?.token} subjects={account ? profile.subjects ?? [] : []} chats={account ? chats : []} onChats={account ? setChats : undefined} onSignIn={() => navigate('Profile')} />{questions.length > 0 && <div className="quiz-tools"><button className="text-button" onClick={() => navigate('Practice')}>Back to your quiz</button></div>}</section>}
     </div>
   </main>
 }

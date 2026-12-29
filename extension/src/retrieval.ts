@@ -7,7 +7,8 @@ import { studyPassages } from './quiz'
 import { searchNotes } from './tutor'
 
 const CHUNK_CHARS = 600
-const SMALL_CHUNK = 200
+/** Sections shorter than this join the next one. The larger size is for notes with so many short sections that they would not all fit. */
+const SMALL_CHUNK = [120, 200]
 /** gte-small reads about 512 tokens; a longer piece would be cut off without warning. */
 const MAX_CHUNK_CHARS = 1500
 export const MAX_CHUNKS = 1000
@@ -20,6 +21,10 @@ const RETRY_MS = 60000
  * paragraph and page breaks where possible, which keeps the rest unchanged (and already indexed) when one part is edited.
  */
 export function noteChunks(notes: string): string[] {
+  const chunks = split(notes, SMALL_CHUNK[0])
+  return (chunks.length > MAX_CHUNKS ? split(notes, SMALL_CHUNK[1]) : chunks).slice(0, MAX_CHUNKS)
+}
+function split(notes: string, small: number): string[] {
   const chunks: string[] = []
   let current = ''
   const flush = () => { if (current) chunks.push(current); current = '' }
@@ -31,10 +36,10 @@ export function noteChunks(notes: string): string[] {
         current += (current ? ' ' : '') + piece.trim()
       }
     }
-    if (current.length >= SMALL_CHUNK) flush()
+    if (current.length >= small) flush()
   }
   flush()
-  return [...new Set(chunks)].slice(0, MAX_CHUNKS)
+  return [...new Set(chunks)]
 }
 /** Must match chunkHash in supabase/functions/search/index.ts. */
 export async function chunkHash(text: string): Promise<string> {

@@ -14,6 +14,21 @@
 .expand-button:hover { background: var(--raised); color: var(--ink); }
 .expand-button svg { width: 17px; height: 17px; }
 
+/* In the side panel the chat fills the space above the dock, so the message box is always in view and only the messages scroll. */
+@media (max-width: 719.98px) {
+  .panel:has(> .workspace--tutor) { display: flex; flex-direction: column; height: max(100dvh, 480px); min-height: 0; padding-bottom: 84px; }
+  .panel:has(> .workspace--tutor) > .masthead { flex-shrink: 0; }
+  .workspace--tutor, .workspace--tutor > .content, .workspace--tutor .chat { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .workspace--tutor { padding: 14px 0 0; }
+  .workspace--tutor .chat { gap: 10px; }
+  .workspace--tutor .chat > * { flex-shrink: 0; }
+  .workspace--tutor .chat > .coach-messages, .workspace--tutor .chat > .chat-history { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; }
+  .workspace--tutor .chat-header h2 { font-size: 21px; }
+  .workspace--tutor .chat-empty { padding: 14px 0; }
+}
+
+@media (max-width: 719.98px) and (max-height: 620px) { .workspace--tutor .chat-header p { display: none; } }
+
 /* Navigation: a floating dock in the side panel, a sidebar when there is room. */
 .tabs { position: fixed; z-index: 6; left: 50%; bottom: 12px; display: flex; gap: 2px; width: min(calc(100% - 20px), 440px); padding: 6px; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 22px; background: var(--glass); backdrop-filter: blur(18px); box-shadow: var(--shadow-pop); }
 .tab { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: 11px; min-width: 0; min-height: 46px; padding: 0; border: 0; border-radius: 16px; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 500; text-align: left; }
@@ -198,7 +213,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 .chat-unsaved { margin-top: -6px; text-align: center; }
 .model-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
 .model-dot--ready { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.coach-messages { display: grid; gap: 12px; align-content: start; min-height: 220px; max-height: 56dvh; padding: 4px 0; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; }
+.coach-messages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-height: 220px; max-height: 56dvh; padding: 4px 0; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; }
 .chat-empty { padding: 30px 0; }
 .chat-mark { width: 56px; height: 56px; }
 .chat-empty h3 { font-size: 19px; }
@@ -206,7 +221,25 @@ progress::-moz-progress-bar { background: var(--accent); }
 .coach-message strong { display: block; margin-bottom: 3px; color: var(--accent); font: 600 11px var(--font-display); }
 .coach-message p { white-space: pre-line; }
 .coach-message--you { justify-self: end; border-color: transparent; border-radius: 18px 18px 6px 18px; background: linear-gradient(180deg, var(--accent-strong), var(--accent)); color: var(--accent-ink); }
-.coach-message blockquote { margin-top: 9px; padding: 7px 11px; border-left: 3px solid var(--accent); border-radius: 0 9px 9px 0; background: var(--field); color: var(--muted); font-size: 12.5px; }
+.note-source { margin-top: 9px; border-left: 3px solid var(--accent); border-radius: 0 9px 9px 0; background: var(--field); color: var(--muted); font-size: 12.5px; }
+.note-source summary { display: flex; align-items: baseline; gap: 8px; padding: 8px 11px; cursor: pointer; list-style: none; }
+.note-source summary::-webkit-details-marker { display: none; }
+.note-source summary::after { content: '+'; margin-left: auto; color: var(--accent); font-weight: 600; }
+.note-source[open] summary::after { content: '\2212'; }
+.note-source strong { flex-shrink: 0; margin: 0; }
+.note-source summary span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-source[open] summary span { visibility: hidden; }
+.note-source p { padding: 0 11px 10px; }
+.note-bar { display: flex; align-items: center; gap: 2px; padding: 4px 4px 4px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--muted); font-size: 12px; }
+.note-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-bar strong { margin-right: 5px; color: var(--ink); font-weight: 600; }
+.note-bar .ghost { flex-shrink: 0; color: var(--accent); }
+.note-add { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.note-add label { font-size: 13px; font-weight: 600; }
+.note-add textarea { min-height: 130px; max-height: 34dvh; }
+.note-add div { display: flex; justify-content: flex-end; gap: 8px; }
+.note-add .primary { min-height: 38px; padding: 6px 16px; }
+.note-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0; }
 .coach-note { margin-top: 8px; color: var(--muted); font-size: 11px; }
 .coach-message .chips { margin-top: 10px; }
 .typing { display: flex; gap: 5px; padding: 6px 0; }
@@ -459,6 +492,7 @@ input[type='date'] { color-scheme: dark; }
   .panel--gated .workspace, .panel--gated .restore-status, .panel--gated > .error { grid-column: 1; }
   .workspace { padding-top: 28px; }
   .content, .dashboard, .chat { max-width: 780px; }
+  .coach-messages { max-height: max(220px, calc(100dvh - 440px)); }
   .page-heading h2, .chat-header h2 { font-size: 30px; }
   .settings { grid-template-columns: 1fr 1fr; }
   .focus-dial { width: 280px; }

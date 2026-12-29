@@ -105,3 +105,10 @@ test('when the search is not deployed, keywords answer as before and it is not a
     assert.equal(calls.length, count)
   })
 })
+test('a short paragraph is its own piece, and notes made of many tiny sections still fit whole', () => {
+  const pair = ['Photosynthesis converts light energy into chemical energy that is stored in glucose. It takes place in the chloroplasts, where chlorophyll absorbs mostly red and blue light.', 'Osmosis is the net movement of water across a semipermeable membrane towards the side with more dissolved solute. A red blood cell placed in pure water swells and may burst.']
+  assert.deepEqual(noteChunks(pair.join('\n\n')), pair)
+  const tiny = Array.from({ length: 1500 }, (_, i) => `Entry number ${i} explains one separate idea in this course, and it is roughly this long, with the detail needed to pass the test.`)
+  const chunks = noteChunks(tiny.join('\n\n'))
+  assert.ok(chunks.length <= MAX_CHUNKS); assert.ok(chunks.at(-1).includes('number 1499 '))
+})
