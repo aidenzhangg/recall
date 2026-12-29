@@ -71,7 +71,16 @@ export function keyReady(settings: AiSettings) { return !!endpoint(settings) && 
 type CloudAi = { url: string; signedIn: () => boolean; token: () => Promise<string> }
 let cloudAi: CloudAi | null = null
 export function setCloudAi(value: CloudAi | null) { cloudAi = value }
-const cloudReady = () => !!cloudAi?.signedIn()
+export const cloudReady = () => !!cloudAi?.signedIn()
+/** Calls the notes search (supabase/functions/search). Null when signed out, not deployed or failing: callers carry on without it. */
+export async function cloudSearch(body: object, timeout = 20000): Promise<Record<string, unknown> | null> {
+  if (!cloudReady()) return null
+  try {
+    const response = await fetch(`${cloudAi!.url}/functions/v1/search`, { method: 'POST', signal: AbortSignal.timeout(timeout),
+      headers: { Authorization: `Bearer ${await cloudAi!.token()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    return response.ok ? await response.json() : null
+  } catch { return null }
+}
 
 type DeviceSession = { prompt(input: string, options?: { signal?: AbortSignal }): Promise<string>; destroy(): void }
 type DeviceApi = { availability(): Promise<string>; create(options?: { initialPrompts?: { role: ChatMessage['role']; content: string }[] }): Promise<DeviceSession> }

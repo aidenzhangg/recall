@@ -10,6 +10,7 @@ import { currentEngine, imagesSupported } from './ai'
 import type { Engine } from './ai'
 import { chat } from './aiStudy'
 import type { ChatTurn } from './aiStudy'
+import { indexNotes } from './retrieval'
 import Logo from './Logo'
 import { MAX_CHATS } from './account'
 import type { SavedChat } from './account'
@@ -68,6 +69,8 @@ export default function HintCoach({ questions, current, notes, token, subjects, 
     void cloudAiStatus().then(value => { if (active) setCloud(value) })
     return () => { active = false }
   }, [])
+  // Prepares the notes for search by meaning once they stop changing, so the first question does not have to wait.
+  useEffect(() => { const timer = setTimeout(() => void indexNotes(notes), 1500); return () => clearTimeout(timer) }, [notes, engine])
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [history, busy, draft])
   const question = selected >= 0 ? questions[selected] : undefined
   const cloudOn = cloud.enabled && !!token
@@ -193,7 +196,7 @@ export default function HintCoach({ questions, current, notes, token, subjects, 
       {history.map((item, i) => <div className={`coach-message ${item.role === 'You' ? 'coach-message--you' : ''}`} key={i}>{item.role === 'Recall' && <strong>Recall</strong>}
         {!!item.images?.length && <div className="coach-pictures">{item.images.map((url, n) => <img key={n} src={url} alt={`Picture ${n + 1} you sent`} />)}</div>}
         {item.text && <p>{item.text}</p>}
-        {item.sources?.map((source, n) => <blockquote key={n}>{source}</blockquote>)}
+        {item.sources?.map((source, n) => <blockquote key={n}>{item.text.includes('[note ') && <strong>Note {n + 1}: </strong>}{source}</blockquote>)}
         {item.note && <p className="coach-note">{item.note}</p>}
         {!!item.resources?.length && <div className="chips"><span>Look it up</span>{item.resources.map(link => <a key={link.label} className="chip" href={link.url} target="_blank" rel="noreferrer">{link.label}</a>)}</div>}
       </div>)}

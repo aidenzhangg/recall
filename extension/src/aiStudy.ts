@@ -5,7 +5,7 @@ import { excerpt, parseCards, parseQuestions } from './aiParse'
 import type { AiCard } from './aiParse'
 import { studyPassages } from './quiz'
 import type { Question, QuizFormat } from './quiz'
-import { searchNotes } from './tutor'
+import { citedSources, retrieve, searchQuery, withoutCitations } from './retrieval'
 
 const TUTOR = 'You are Recall, a friendly, precise study tutor. Explain ideas in your own words, simply, as you would to a classmate. Use short paragraphs or a short list. Do not use markdown symbols such as ** or #.'
 
@@ -51,17 +51,20 @@ export async function chat(input: { notes: string; history: ChatTurn[]; message:
   if (engine.kind === 'none') throw new Error('No AI model is set up.')
   const passages = studyPassages(input.notes)
   const hinting = input.hintLevel !== undefined && !!input.quizPrompt
-  const sources = searchNotes(passages, hinting ? `${input.quizPrompt} ${input.hidden ?? ''}` : input.message, 6)
+  const previous = input.history.filter(item => item.role === 'user').at(-1)?.content
+  const sources = await retrieve(input.notes, hinting ? `${input.quizPrompt} ${input.hidden ?? ''}` : searchQuery(input.message, previous))
+  // Sources are shown under the reply, except while an answer is being kept from the student.
+  const citing = sources.length > 0 && !hinting && !input.hidden
   const steps = [
     'This is hint 1 of 3. Explain the idea the question is testing in two or three sentences, and what to think about, so they can reason their way to it.',
     'This is hint 2 of 3. Be more specific: narrow it down, and if there are options, rule out one wrong option and say why it is wrong.',
     'This is hint 3 of 3. Get them almost there: describe exactly what the answer is or does and how it differs from the closest wrong option, without naming it.',
   ]
-  const context = sources.length ? sources.join('\n') : excerpt(passages, '', Math.min(engine.budget, 3000))
+  const context = sources.length ? sources.map((source, n) => citing ? `[note ${n + 1}] ${source}` : source).join('\n') : excerpt(passages, '', Math.min(engine.budget, 3000))
   const system = [TUTOR,
     input.images?.length ? 'The student attached a picture, usually a screenshot of their work, a question or a page. Read it carefully, including any text, equations or diagrams, and answer about what it actually shows. If part of it is unreadable, say so.' : '',
     input.subject ? `This chat is about ${input.subject.slice(0, 30)}. Answer as a ${input.subject.slice(0, 30)} tutor, and use examples from ${input.subject.slice(0, 30)}.` : '',
-    context ? `The student's notes say:\n${context}\n\nPrefer these notes. If you add something that is not in them, say that it is outside their notes.` : 'The student has not added notes yet. Answer from general knowledge and say "I am not sure" rather than guessing.',
+    context ? `The student's notes say:\n${context}\n\nPrefer these notes. If you add something that is not in them, say that it is outside their notes.${citing ? ' After each sentence that uses a note, cite it like this: [note 1]. Cite only notes you used.' : ''}` : 'The student has not added notes yet. Answer from general knowledge and say "I am not sure" rather than guessing.',
     input.quizPrompt ? `The student is working on this quiz question: "${input.quizPrompt}"${input.options?.length ? `\nOptions: ${input.options.join(' | ')}` : ''}` : '',
     input.hidden ? `The correct answer is "${input.hidden}". They must work it out themselves, so never write that answer, spell it, or give its first letter or length. Teach the idea instead.` : '',
     hinting ? `${steps[Math.min(input.hintLevel!, 2)]} Give a real hint about the meaning, never a hint about letters or word length.` : '',
@@ -76,20 +79,26 @@ export async function chat(input: { notes: string; history: ChatTurn[]; message:
     return { role, content: parts }
   }
   const latest = turn('user', input.message.slice(0, 2000), input.images)
-  const earlier = input.history.slice(-8).reverse().map(item => turn(item.role, item.content, item.images)).reverse()
+  const earlier = input.history.slice(-8).reverse().map(item => turn(item.role, withoutCitations(item.content), item.images)).reverse()
   const messages: ChatMessage[] = [{ role: 'system', content: system }, ...earlier, latest]
   // A reply that must hide an answer is checked before it is shown, so it is not streamed.
   const tidy = (value: string) => value.replace(/\*\*|^#+\s*/gm, '').slice(0, 4000)
   const text = tidy(await complete(messages, undefined, input.hidden || !input.onText ? undefined : value => input.onText!(tidy(value))))
   if (input.hidden && text.toLowerCase().includes(input.hidden.toLowerCase())) throw new Error('leak')
-  return { text, sources: hinting ? [] : sources.slice(0, 3), label: engine.label }
+  if (!citing) {
+    const hidden = input.hidden?.toLowerCase()
+    return { text: withoutCitations(text), sources: hinting ? [] : sources.filter(source => !hidden || !source.toLowerCase().includes(hidden)).slice(0, 3), label: engine.label }
+  }
+  const cited = citedSources(text, sources)
+  // A model that forgets to cite still gets the closest notes shown, as before.
+  return { text: cited.text, sources: cited.sources.length ? cited.sources : sources.slice(0, 3), label: engine.label }
 }
 
 /** Short feedback on a written answer. Returns '' when no model is available. */
 export async function gradeAnswer(input: { notes: string; prompt: string; answer: string; reference: string }): Promise<string> {
   const engine = await currentEngine()
   if (engine.kind === 'none') return ''
-  const context = searchNotes(studyPassages(input.notes), input.prompt, 5).join('\n')
+  const context = (await retrieve(input.notes, input.prompt, 5)).join('\n')
   const text = await complete([
     { role: 'system', content: `${TUTOR} You mark written answers fairly and briefly.` },
     { role: 'user', content: `Question: ${input.prompt}\n\nStudent's answer: ${input.answer.slice(0, 3000)}\n\n${context ? `Relevant notes:\n${context}\n\n` : ''}${input.reference.length < 1500 ? `Reference: ${input.reference}\n\n` : ''}Start with one line: "Mark: strong", "Mark: partly right" or "Mark: needs work". Then say in two to four sentences what they got right, what is missing or wrong, and how to improve it.` },

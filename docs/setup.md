@@ -67,6 +67,16 @@ With accounts on Supabase, Recall AI runs through `supabase/functions/ai`, so th
 4. Delete the `VITE_AI_KEY` line from `extension/.env.local`. The production build refuses to run while it is there, because anything in that file ends up inside the extension.
 5. Run `npm run build --prefix extension` and reload the extension.
 
+### Search by meaning (optional)
+
+Recall AI finds the parts of your notes that match a question and sends only those to the model. Without this step it matches keywords. With it, "how do plants make food?" also finds a note about photosynthesis. It uses gte-small, a model built into Supabase, so it needs no key and has no separate bill. The model is trained on English; notes in other languages still have the keyword search.
+
+1. Run `supabase/schema.sql` again in the SQL Editor. It turns on the `vector` extension and adds the `note_chunks` table and its functions.
+2. Open **Edge Functions**, then **Deploy a new function**, then **Via Editor**. Name it `search`, paste `supabase/functions/search/index.ts`, and deploy. Leave **Verify JWT** on. It needs no secrets.
+3. Rebuild and reload the extension. Opening Recall AI prepares your notes in the background, in small batches; long notes take longer the first time, and later only changed parts are sent.
+
+If the function is missing or fails, Recall goes back to keyword search. `node scripts/compare-search.mjs` in `extension/` compares the two searches on a set of written questions; the top of the file explains how to run it.
+
 ### Hugging Face as a backup (optional)
 
 Groq answers every request first. If Groq fails (down, rate limited or a retired model) and an `HF_TOKEN` secret is set, the same request goes to Hugging Face Inference Providers instead. Without `HF_TOKEN` nothing changes.
@@ -181,12 +191,13 @@ Recall is a student project, provided as is with no warranty. Read this before p
 
 - **Your notes and progress** are saved only to your account in the Supabase project the builder connected. Whoever owns that project can read them. Nothing study-related is written to the device; only your sign-in session and the light/dark setting are kept in the browser.
 - **AI.** Your questions, the relevant parts of your notes, quiz questions and written answers go from your browser to the Recall AI Edge Function in the builder's Supabase project, then to Groq, and are handled under Groq's terms and privacy policy. If the builder has turned on the Hugging Face backup, a request Groq cannot answer goes to Hugging Face and the partner host it picks, under their terms instead. Do not put personal, confidential or exam-restricted material in your notes. With Chrome's on-device model, nothing leaves the computer.
+- **Search by meaning.** If the builder has turned it on, pieces of your notes are sent to an Edge Function in the same Supabase project, which stores a list of numbers for each piece and a hash of it, not the text. Pieces you delete from your notes are removed the next time your notes are prepared.
 - **Camera.** Frames are processed in memory on your computer to get face landmarks and are then discarded. No image, video or face data is saved, uploaded, or used to identify anyone. The only request made is the one-time download of the model file from Google. Turning the switch off stops the camera.
 - **The AI key** belongs to whoever built the extension and is kept in their Supabase project as a secret. It is not in the extension, and users do not enter one. Recall AI needs an account; guests do not get it.
 - **Accounts (optional backend).** Email, name, a salted PBKDF2 password hash and your progress snapshot are stored on whichever backend and database you or the host configure. Whoever runs that backend can read the stored notes. This application does not encrypt data at rest.
 - **Site blocker.** The list of sites is saved to your account, not the device. While blocking is on, Chrome holds the active rules; signing out clears them. No browsing history is recorded or sent.
 - **Accuracy.** AI answers, hints, marks and generated questions can be wrong. The attention percentage is an estimate of where your face points, not a measure of focus. Do not rely on either for grades, assessment or anything medical.
-- Recall collects no analytics. Its only server-side code is the Recall AI Edge Function in the builder's Supabase project. It is not affiliated with Google, Groq, Hugging Face, OpenRouter, OpenAI, Supabase or AWS.
+- Recall collects no analytics. Its only server-side code is the Recall AI and search Edge Functions in the builder's Supabase project. It is not affiliated with Google, Groq, Hugging Face, OpenRouter, OpenAI, Supabase or AWS.
 
 ## Privacy and limits
 

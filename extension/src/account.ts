@@ -51,7 +51,7 @@ export function parseProgress(raw: string): SavedProgress {
   const chats = Array.isArray(v.chats) ? { chats: v.chats.filter((chat: SavedChat) => chat && typeof chat.id === 'string' && chat.id.length <= 64 && typeof chat.title === 'string' && Number.isFinite(chat.updated) && Array.isArray(chat.messages)).slice(0, MAX_CHATS).map((chat: SavedChat): SavedChat => ({
     id: chat.id, title: chat.title.slice(0, 120), updated: chat.updated, ...(typeof chat.subject === 'string' && chat.subject.trim() ? { subject: chat.subject.trim().slice(0, 30) } : {}),
     messages: chat.messages.filter(m => m && (m.role === 'You' || m.role === 'Recall') && typeof m.text === 'string').slice(-80).map(m => ({ role: m.role, text: m.text.slice(0, 6000),
-      ...(Array.isArray(m.sources) ? { sources: m.sources.filter(x => typeof x === 'string').slice(0, 5).map(x => x.slice(0, 2000)) } : {}),
+      ...(Array.isArray(m.sources) ? { sources: m.sources.filter(x => typeof x === 'string').slice(0, 6).map(x => x.slice(0, 2000)) } : {}),
       ...(typeof m.note === 'string' ? { note: m.note.slice(0, 300) } : {}), ...(m.hint === true ? { hint: true } : {}),
       ...(Array.isArray(m.images) && m.images.some(isSavedPicture) ? { images: m.images.filter(isSavedPicture).slice(0, MAX_PICTURES) } : {}) })),
   })).filter((chat: SavedChat) => chat.messages.length) } : {}
