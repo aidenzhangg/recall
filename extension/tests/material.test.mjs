@@ -18,3 +18,16 @@ test('the length limit includes the separator and never truncates text', () => {
 test('blank photo transcription cannot be imported', () => {
  assert.throws(()=>appendMaterial('Existing','   '),/Add text/)
 })
+
+test('headers and footers printed on most pages are removed, and everything else stays', async () => {
+  const { load } = await import('./load.mjs'); const { withoutPageHeaders } = await load('material')
+  const body = t => [`Topic ${t}`, `${t} is a path of execution.`, `${t} has its own stack.`, `${t} is cheap to create.`].join('\n')
+  const topics = ['Threads', 'Fibers', 'Tasks', 'Jobs']
+  assert.deepEqual(withoutPageHeaders(topics.map((t, i) => `CS 101: Operating Systems\n${body(t)}\nPage ${i + 1} of 4`)), topics.map(body))
+  // A line repeated inside pages, a title shared by a few pages, and short documents are left alone.
+  const inside = [1, 2, 3].map(n => `Start ${'abc'[n - 1]}\nx${'abc'[n - 1]}\nRemember this rule.\ny${'abc'[n - 1]}\nEnd ${'abc'[n - 1]}`)
+  assert.deepEqual(withoutPageHeaders(inside), inside)
+  assert.deepEqual(withoutPageHeaders(['Same\nOne', 'Same\nTwo']), ['Same\nOne', 'Same\nTwo'])
+  const few = ['Deadlock\na', 'Deadlock\nb', 'Deadlock\nc', 'Memory\nd', 'Files\ne', 'Threads\nf']
+  assert.deepEqual(withoutPageHeaders(few), few)
+})

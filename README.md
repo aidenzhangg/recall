@@ -28,7 +28,7 @@ Everything is saved to your account through Supabase, never to the device. The A
 | Camera focus | 478 face landmarks reduced to head yaw, head pitch and blink, giving 4 states. Pauses after 15 s to 2 min away and resumes after 2 s back |
 | Site blocker | Up to 100 domains and their subdomains, blocking all 15 request types |
 | Security | Row-level security on every table, parameterized SQL, PBKDF2 with 210,000 iterations, lockout after 8 failed sign-ins |
-| Tests | 89 Node tests and 36 JUnit tests, run by GitHub Actions on every push |
+| Tests | 91 Node tests and 36 JUnit tests, run by GitHub Actions on every push |
 
 ## Why
 

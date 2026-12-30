@@ -15,6 +15,8 @@ export const MAX_CHUNKS = 1000
 /** Below this, a piece is not about the question. In scripts/compare-search.mjs unrelated text scored up to 0.73 and the right piece at least 0.79. */
 export const MIN_SCORE = 0.76
 const RETRY_MS = 60000
+/** How long a question waits for notes that were only just added. Longer notes are then searched as far as they are ready. */
+const READY_MS = 6000
 
 /**
  * Groups neighbouring passages into pieces of a few sentences, so an idea arrives with its context. Pieces end at
@@ -66,12 +68,17 @@ export function searchQuery(message: string, previous?: string): string {
 
 let indexedNotes: string | null = null
 let indexing: string | null = null
+let work: Promise<void> = Promise.resolve()
 let offUntil = 0
 /** Sends pieces of the notes that have no embedding yet. Safe to call often: unchanged notes cost nothing. */
-export async function indexNotes(notes: string): Promise<void> {
+export function indexNotes(notes: string): Promise<void> {
   // Being signed out is not a failure, so it must not pause the search for someone who signs in next.
-  if (!cloudReady() || notes === indexedNotes || notes === indexing || Date.now() < offUntil) return
+  if (notes === indexing) return work
+  if (!cloudReady() || notes === indexedNotes || Date.now() < offUntil) return Promise.resolve()
   indexing = notes
+  return work = sendMissing(notes)
+}
+async function sendMissing(notes: string): Promise<void> {
   try {
     const byHash = new Map<string, string>()
     for (const chunk of noteChunks(notes)) byHash.set(await chunkHash(chunk), chunk)
@@ -105,7 +112,9 @@ export async function retrieve(notes: string, query: string, limit = 6): Promise
   const lines = () => searchNotes(studyPassages(notes), query, limit)
   const chunks = noteChunks(notes)
   if (!chunks.length || !query.trim()) return lines()
-  void indexNotes(notes)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  await Promise.race([indexNotes(notes), new Promise(done => { timer = setTimeout(done, READY_MS) })])
+  clearTimeout(timer)
   const meaning = await searchMeaning(notes, chunks, query)
   return meaning ? fuse([meaning, searchNotes(chunks, query, 12)], limit) : lines()
 }

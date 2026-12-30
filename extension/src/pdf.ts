@@ -2,6 +2,7 @@
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { extractPdfDocument } from './api'
 import type { PdfImport } from './api'
+import { withoutPageHeaders } from './material'
 
 /** Reads the PDF in the browser; the backend extractor is only a second attempt when it is running. */
 export async function readPdf(file: File): Promise<PdfImport> {
@@ -38,7 +39,7 @@ export async function extractPdfLocal(file: File): Promise<PdfImport> {
       else { parts.push(text); length += text.length }
     }
   } finally { void task.destroy() }
-  const text = parts.join('\n\n').slice(0, 200000)
+  const text = withoutPageHeaders(parts).join('\n\n').slice(0, 200000)
   if (!text.trim()) throw new Error('This PDF has no selectable text. Scanned pages need text recognition, which Recall does not do yet.')
   if (length > 200000) warnings.push('The PDF was longer than 200,000 characters, so the end was left out.')
   return { text, pageCount: document.numPages, pages, warnings }

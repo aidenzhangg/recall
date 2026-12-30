@@ -95,6 +95,16 @@ test('asking while signed out does not pause the search for someone who then sig
   setCloudAi(null); await retrieve(text, 'Where do liquids travel?'); await indexNotes(text)
   await withCloud({ matches: async () => [{ hash: await chunkHash(first), score: .9 }] }, async () => assert.deepEqual(await retrieve(text, 'Where do liquids travel?'), [first]))
 })
+test('a question asked straight after adding notes waits for them to be ready', async () => {
+  const text = [long('Budding is how yeast cells multiply.'), long(plants)].join('\n\n'); const [first] = noteChunks(text)
+  await withCloud({}, async ({ saved, calls }) => {
+    const answer = globalThis.fetch
+    globalThis.fetch = async (url, init) => { const body = JSON.parse(init.body); if (body.query) { calls.push(body); const hash = await chunkHash(first); return Response.json({ matches: saved.has(hash) ? [{ hash, score: .9 }] : [] }) } await new Promise(done => setTimeout(done, 30)); return answer(url, init) }
+    void indexNotes(text)
+    assert.deepEqual(await retrieve(text, 'Where do little ones come from?'), [first])
+    assert.equal(calls.filter(call => call.hashes).length, 1)
+  })
+})
 // Last, because a failure pauses the meaning search for a minute.
 test('when the search is not deployed, keywords answer as before and it is not asked again straight away', async () => {
   await withCloud({ down: true }, async ({ calls }) => {
