@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "116",
   "name": "Recall",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7aAk1P8xWhBkJC8HcSwmzKWoPUWIiVOj14Ph+xy1tg1aZGY0nAB1s5R51V7jmU9/ZQY9orgbyDXZmdkZFmmfjd6UNmkB3myKKeMAEJ2Ipf17yRnZJEkSiKrU9c3MytmJZ5+4p8y4jh+O1nWX1DrRlKrdZfwE0RMm4s5bd3YpSiP1F2I7aoGpgKeDpUD/qbWtFrCBH/f3HYPMXEvZ1OO4gnK3cQI6eEODv7D0JSWtJey8ldsnBwD5Gr0D4DsWBh3NF7ywkU6zVT8aS099gG5iM+i0Ldl0rHdvayRP1wI+WrWKQFqB2rgMdd+7+nbdaDKRrRWymwgf+M+ctZFzAcG1WQIDAQAB",
   "version": "0.1.0",
   "description": "Study your own notes with an AI tutor, quizzes, flashcards, a focus timer with camera check-ins, and a site blocker.",
   "icons": {

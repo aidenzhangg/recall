@@ -55,7 +55,7 @@ No redirect URL is needed for this. Recall uses a typed code rather than a link 
 
 Password reset is only offered with Supabase accounts. The optional Java backend's own email and password accounts cannot reset a password: the backend has no way to send email, so there is nothing that proves the person owns the address. Signing in with Google, or asking whoever runs the backend, are the only ways back into such an account.
 
-**Continue with Google** in this mode needs two more steps in Supabase: enable the Google provider under Authentication (it asks for a Google OAuth client ID and secret, which stay in Supabase), and add `https://<your-extension-id>.chromiumapp.org/` under Authentication, URL Configuration, Redirect URLs. Recall Connect (phone photos) still needs the Java backend.
+**Continue with Google** in this mode needs two more steps in Supabase: enable the Google provider under Authentication (it asks for a Google OAuth client ID and secret, which stay in Supabase), and add `https://ifmdloapoicdfaonmlpndogbinlpdggk.chromiumapp.org/` under Authentication, URL Configuration, Redirect URLs. That ID is the same on every computer because of the `key` line in `extension/public/manifest.json`; without it, Chrome makes the ID from the folder's location and Google sign-in only works on one computer. Recall Connect (phone photos) still needs the Java backend.
 
 ## Recall AI without a key in the extension (Supabase Edge Function)
 
