@@ -38,8 +38,8 @@ export function resourceLinks(topic: string): Resource[] {
   ]
 }
 
-/** Passages ranked by how many of the question's keywords they contain; rarer keywords count for more. */
-export function searchNotes(passages: string[], query: string, limit = 3): string[] {
+/** How well each passage matches the question's keywords: the share it contains, and a score where rarer keywords count for more. */
+export function keywordMatches(passages: string[], query: string): { passage: string; index: number; coverage: number; score: number }[] {
   const wanted = [...new Set(tokens(query))]
   if (!wanted.length || !passages.length) return []
   const sets = passages.map(passage => new Set(tokens(passage)))
@@ -51,7 +51,11 @@ export function searchNotes(passages: string[], query: string, limit = 3): strin
     const bonus = phrase.includes(' ') && lower.includes(phrase) ? 1 : 0
     const defines = phrase && lower.replace(/^(?:the|an?) /, '').startsWith(phrase) ? 1 : 0
     return { passage, index, coverage: matched.length / wanted.length, score: matched.reduce((sum, token) => sum + weight.get(token)!, 0) + bonus + defines }
-  }).filter(hit => hit.coverage >= .5).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, limit).map(hit => hit.passage)
+  })
+}
+/** Passages ranked by their keywords, leaving out any with fewer than half of them. */
+export function searchNotes(passages: string[], query: string, limit = 3): string[] {
+  return keywordMatches(passages, query).filter(hit => hit.coverage >= .5).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, limit).map(hit => hit.passage)
 }
 
 function pattern(answer: string, reveal: number) {

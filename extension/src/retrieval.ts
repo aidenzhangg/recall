@@ -1,9 +1,10 @@
 // Finds the parts of the notes that answer a question (the "R" in RAG). Two searches run side by side:
 //  - keywords (tutor.ts), good at exact terms, formulas and course codes; works for everyone, on the device
 //  - meaning (supabase/functions/search), good at questions worded differently from the notes; needs a signed-in account
-// Their rankings are merged. Whenever the meaning search is unavailable, the keyword search alone answers as before.
+// A small model trained with scikit-learn (rerank.ts) then picks the pieces that answer the question. Whenever the meaning search is unavailable, the keyword search alone answers as before.
 import { cloudReady, cloudSearch } from './ai'
 import { studyPassages } from './quiz'
+import { rerank, type Scored } from './rerank'
 import { searchNotes } from './tutor'
 
 const CHUNK_CHARS = 600
@@ -12,8 +13,6 @@ const SMALL_CHUNK = [120, 200]
 /** gte-small reads about 512 tokens; a longer piece would be cut off without warning. */
 const MAX_CHUNK_CHARS = 1500
 export const MAX_CHUNKS = 1000
-/** Below this, a piece is not about the question. In scripts/compare-search.mjs unrelated text scored up to 0.73 and the right piece at least 0.79. */
-export const MIN_SCORE = 0.76
 const RETRY_MS = 60000
 /** How long a question waits for notes that were only just added. Longer notes are then searched as far as they are ready. */
 const READY_MS = 6000
@@ -47,16 +46,6 @@ function split(notes: string, small: number): string[] {
 export async function chunkHash(text: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
   return [...digest.slice(0, 16)].map(byte => byte.toString(16).padStart(2, '0')).join('')
-}
-
-/**
- * Reciprocal rank fusion: each list gives a piece 1 / (60 + its place), and the totals decide the order. It needs only
- * the places, so the two searches' scores never have to be comparable.
- */
-export function fuse(lists: string[][], limit: number): string[] {
-  const scores = new Map<string, number>()
-  for (const list of lists) list.forEach((item, place) => scores.set(item, (scores.get(item) ?? 0) + 1 / (60 + place)))
-  return [...scores].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([item]) => item)
 }
 
 const REFERS_BACK = /\b(?:it|its|they|them|their|those|these)\b|\b(?:this|that)\b(?=\s*(?:[?.!,]|$|(?:is|was|does|do|did|happens?|works?|means?|one|so|again)\b))/i
@@ -95,8 +84,8 @@ async function sendMissing(notes: string): Promise<void> {
     if (!todo.length && indexing === notes) indexedNotes = notes
   } finally { if (indexing === notes) indexing = null }
 }
-/** Pieces closest in meaning, best first, or null when the search is unavailable. */
-async function searchMeaning(notes: string, chunks: string[], query: string): Promise<string[] | null> {
+/** Pieces closest in meaning with their similarity, best first, or null when the search is unavailable. */
+async function searchMeaning(notes: string, chunks: string[], query: string): Promise<Scored[] | null> {
   if (!cloudReady() || Date.now() < offUntil) return null
   const answer = await cloudSearch({ query }, 6000)
   if (!Array.isArray(answer?.matches)) { offUntil = Date.now() + RETRY_MS; return null }
@@ -104,7 +93,7 @@ async function searchMeaning(notes: string, chunks: string[], query: string): Pr
   const found = (answer.matches as { hash: string; score: number }[]).filter(match => byHash.has(match.hash))
   // Nothing of these notes is stored: another account signed in, or another device replaced them. Index them again.
   if (!found.length) { if (indexedNotes === notes) indexedNotes = null; void indexNotes(notes); return null }
-  return found.filter(match => match.score >= MIN_SCORE).map(match => byHash.get(match.hash)!)
+  return found.map(match => ({ text: byHash.get(match.hash)!, score: match.score }))
 }
 
 /** The parts of the notes most relevant to a question, best first. Empty when the notes do not cover it. */
@@ -116,7 +105,7 @@ export async function retrieve(notes: string, query: string, limit = 6): Promise
   await Promise.race([indexNotes(notes), new Promise(done => { timer = setTimeout(done, READY_MS) })])
   clearTimeout(timer)
   const meaning = await searchMeaning(notes, chunks, query)
-  return meaning ? fuse([meaning, searchNotes(chunks, query, 12)], limit) : lines()
+  return meaning ? rerank(chunks, meaning, query, limit) : lines()
 }
 
 const CITATION = /\s*[[(\u3010]\s*notes?\s*(\d+(?:\s*(?:,|and|&)\s*(?:note\s*)?\d+)*)\s*[\])\u3011]/gi

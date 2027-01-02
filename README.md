@@ -28,7 +28,7 @@ Everything is saved to your account through Supabase, never to the device. The A
 | Camera focus | 478 face landmarks reduced to head yaw, head pitch and blink, giving 4 states. Pauses after 15 s to 2 min away and resumes after 2 s back |
 | Site blocker | Up to 100 domains and their subdomains, blocking all 15 request types |
 | Security | Row-level security on every table, parameterized SQL, PBKDF2 with 210,000 iterations, lockout after 8 failed sign-ins |
-| Tests | 92 Node tests and 36 JUnit tests, run by GitHub Actions on every push |
+| Tests | 97 Node tests and 36 JUnit tests, run by GitHub Actions on every push |
 
 ## Why
 
@@ -44,6 +44,27 @@ Getting an AI answer straight away can feel like understanding without actually 
 6. The panel shows screen attention (time on screen ÷ time tracked), look-aways, your best streak and a strip of the last minute.
 
 Frames are never saved or sent, and nothing identifies who you are.
+
+## How the notes search was trained
+
+Keyword search and meaning search each find pieces of your notes. A logistic regression trained with scikit-learn then decides which of them really answer the question, so the AI gets fewer unrelated pieces. It was trained in Python on 7 subjects, and its weights are saved in the extension, so nothing extra runs on a server.
+
+Results on 2 subjects kept out of training (28 questions with one right piece):
+
+| | Fixed rule | Re-ranker |
+| --- | --- | --- |
+| Right piece in the top 3 | 27 of 28 | 27 of 28 |
+| Wrong pieces sent per question, short notes | 3.39 | 0.39 |
+| Wrong pieces sent per question, long notes | 5.00 | 0.75 |
+
+The questions were written for this project, not collected from students, so treat these as a small test. It does not improve spotting questions that sound related but are not in the notes. To run it, from the repository root:
+
+```powershell
+pip install -r ml/requirements.txt
+python ml/train.py
+```
+
+`ml/features.mjs` rebuilds the training data from `ml/questions.json`.
 
 ## Screens
 
@@ -78,7 +99,7 @@ Frames are never saved or sent, and nothing identifies who you are.
 | --- | --- |
 | Extension | React 19, TypeScript, Vite, Chrome Manifest V3 |
 | AI | Supabase Edge Function (Deno) calling Groq (`gpt-oss-120b`, plus a vision model for pictures), with Hugging Face as an optional backup |
-| Notes search (RAG) | Keyword search merged with embeddings (gte-small in a Supabase Edge Function, pgvector), with cited notes |
+| Notes search (RAG) | Keyword search merged with embeddings (gte-small in a Supabase Edge Function, pgvector), re-ranked by a scikit-learn model, with cited notes |
 | Accounts and data | Supabase Auth (email and Google via a Google Cloud OAuth client), PostgreSQL |
 | Camera focus | MediaPipe Face Landmarker, running in the browser |
 | PDFs | pdf.js to read, jsPDF to write |
@@ -108,4 +129,4 @@ Connecting Supabase for accounts and Recall AI, plus the optional backend, Googl
 
 ## Notes
 
-Recall is a student project, provided as is. It doesn't train any models: the language models and Face Landmarker are pretrained, and the camera check uses hand-written thresholds. AI answers and generated questions can be wrong, so check them against your notes.
+Recall is a student project, provided as is. The only model it trains is the small search re-ranker. The language models, the embedding model and Face Landmarker are pretrained, and the camera check uses hand-written thresholds. AI answers and generated questions can be wrong, so check them against your notes.

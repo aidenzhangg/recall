@@ -4,7 +4,7 @@ import { load } from './load.mjs'
 globalThis.localStorage ??= { removeItem() {} }
 const { setCloudAi } = await load('ai')
 const { chat } = await load('aiStudy')
-const { chunkHash, citedSources, fuse, indexNotes, noteChunks, retrieve, searchQuery, withoutCitations, MAX_CHUNKS } = await load('retrieval')
+const { chunkHash, citedSources, indexNotes, noteChunks, retrieve, searchQuery, withoutCitations, MAX_CHUNKS } = await load('retrieval')
 
 const plants = 'Photosynthesis converts light into chemical energy stored in glucose inside chloroplasts.'
 const cells = 'Osmosis is the movement of water across a semipermeable membrane towards more solute.'
@@ -44,7 +44,6 @@ test('pieces stay within what the model can read, even for the largest or strang
   }
   assert.deepEqual(noteChunks(''), [])
 })
-test('fusion favours what both searches found', () => { assert.deepEqual(fuse([['a', 'b', 'c'], ['d', 'b']], 3), ['b', 'a', 'd']) })
 test('only follow-ups borrow the previous question', () => {
   const before = 'What is osmosis?'
   for (const text of ['why does that happen?', 'Why?', 'give me another example', 'how does it work']) assert.equal(searchQuery(text, before), `${before} ${text}`)

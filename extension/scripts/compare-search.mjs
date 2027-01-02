@@ -16,7 +16,8 @@ const notes = pages.join('\n\n')
 const { setCloudAi } = await load('ai')
 const { studyPassages } = await load('quiz')
 const { searchNotes } = await load('tutor')
-const { chunkHash, noteChunks, retrieve, searchQuery, MIN_SCORE } = await load('retrieval')
+const { chunkHash, noteChunks, retrieve, searchQuery } = await load('retrieval')
+const { MIN_SCORE } = await load('rerank')
 const chunks = noteChunks(notes)
 const stored = await Promise.all(chunks.map(async text => ({ text, hash: await chunkHash(text), vector: await vector(text) })))
 const near = async query => { const q = await vector(query); return stored.map(c => ({ hash: c.hash, text: c.text, score: dot(q, c.vector) })).sort((a, b) => b.score - a.score).slice(0, 12) }
@@ -28,7 +29,7 @@ const top = 3
 const methods = {
   'before (keywords)': async item => searchNotes(studyPassages(notes), item.ask, top),
   'keywords, larger pieces': async item => searchNotes(chunks, searchQuery(item.ask, item.after), top),
-  'now (keywords + meaning)': async item => retrieve(notes, searchQuery(item.ask, item.after), top),
+  'now (both, re-ranked)': async item => retrieve(notes, searchQuery(item.ask, item.after), top),
 }
 console.log(`${chunks.length} pieces, cutoff ${MIN_SCORE}, top ${top} results\n`)
 for (const [name, set] of Object.entries({ tune, test })) {

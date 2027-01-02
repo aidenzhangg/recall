@@ -1,0 +1,185 @@
+{
+  "about": "Training and test questions for the re-ranker. Written for this project, not collected from real students. 'find' is text inside the right section; 'compare' questions need two sections. 'missing' questions are about the subject but the notes do not answer them. Subjects marked test are never used for training.",
+  "offTopic": ["How long should I boil an egg?", "What should I get my sister for her birthday?", "How do I fix a dripping tap?", "Which phone has the best camera?", "How do I get a grass stain out of jeans?", "What time does the gym open on Sunday?", "How do I teach my dog to fetch?", "Is it going to rain tomorrow?", "How do I cancel my streaming subscription?", "Where can I park near the stadium?", "What is a good name for a kitten?", "How do I fold a fitted sheet?", "Which film won best picture last year?", "How do I renew my passport?", "What goes well with roast chicken?", "How do I beat the last level of this game?", "How tall is that basketball player?", "What is the best way to pack a suitcase?"],
+  "subjects": [
+    { "name": "Chemistry", "notes": [
+      "An ionic bond forms when a metal atom gives electrons to a non-metal atom. The opposite charges that result attract each other strongly, which is why salts have high melting points.",
+      "A covalent bond forms when two non-metal atoms share a pair of electrons. Small covalent molecules have weak forces between them, so many are gases or liquids at room temperature.",
+      "Le Chatelier's principle says that a system at equilibrium shifts to oppose any change made to it. Adding more reactant pushes the reaction towards the products.",
+      "A catalyst speeds up a reaction by offering a path with a lower activation energy. It is not used up, so a small amount can be used again and again.",
+      "The pH scale measures how acidic a solution is, from 0 to 14. Each step down means ten times more hydrogen ions, so pH 3 is a hundred times more acidic than pH 5.",
+      "Oxidation is the loss of electrons and reduction is the gain of electrons. The two always happen together, for example when iron rusts in damp air.",
+      "An exothermic reaction gives out heat, so its surroundings warm up. An endothermic reaction takes heat in, which is how an instant cold pack works."
+    ], "ask": [
+      ["What is an ionic bond?", "An ionic bond"], ["Why is table salt so hard to melt?", "An ionic bond"],
+      ["What is a covalent bond?", "A covalent bond"], ["Why are oxygen and water not solid at normal temperatures?", "A covalent bond"],
+      ["What is Le Chatelier's principle?", "Le Chatelier's"], ["What happens to a balanced reaction if I put in extra starting material?", "Le Chatelier's"],
+      ["What does a catalyst do?", "A catalyst"], ["How can a reaction go faster without anything being consumed?", "A catalyst"],
+      ["What does the pH scale measure?", "The pH scale"], ["How much stronger is vinegar at 3 than coffee at 5?", "The pH scale"],
+      ["What is oxidation?", "Oxidation is"], ["What is going on when an old bike turns orange and flaky?", "Oxidation is"],
+      ["What is an exothermic reaction?", "An exothermic"], ["Why does a sports injury pack go cold when you squeeze it?", "An exothermic"]
+    ], "compare": [
+      ["What is the difference between ionic and covalent bonds?", "An ionic bond", "A covalent bond"]
+    ], "missing": ["What is the structure of benzene?", "How does gas chromatography separate a mixture?", "What is Avogadro's number?", "How are isotopes used to date rocks?"] },
+    { "name": "Physics", "notes": [
+      "Newton's first law says an object keeps its speed and direction unless a net force acts on it. This is why passengers lurch forward when a bus brakes suddenly.",
+      "Newton's second law states that net force equals mass times acceleration. Pushing twice as hard on the same trolley doubles its acceleration.",
+      "Momentum is mass times velocity, and the total stays the same in any collision without outside forces. A rifle recoils because the bullet carries momentum the other way.",
+      "Kinetic energy is half the mass times the speed squared. Doubling the speed of a car makes its kinetic energy four times larger, so it needs a much longer distance to stop.",
+      "Refraction is the bending of light when it changes speed between materials. It makes a straw in a glass of water look broken at the surface.",
+      "The Doppler effect is the change in observed frequency when a source moves. An ambulance siren sounds higher as it approaches and lower as it drives away.",
+      "Terminal velocity is reached when air resistance grows to equal the weight of a falling object. The net force is then zero, so a skydiver stops speeding up."
+    ], "ask": [
+      ["What is Newton's first law?", "Newton's first law"], ["Why do I fall forward when the driver hits the brakes?", "Newton's first law"],
+      ["What does Newton's second law state?", "Newton's second law"], ["How does acceleration change if I use double the push?", "Newton's second law"],
+      ["What is momentum?", "Momentum is"], ["Why does a gun kick back when it is fired?", "Momentum is"],
+      ["What is the formula for kinetic energy?", "Kinetic energy is"], ["Why is braking from highway speed so much harder?", "Kinetic energy is"],
+      ["What is refraction?", "Refraction is"], ["Why does a pencil look snapped when it is half under water?", "Refraction is"],
+      ["What is the Doppler effect?", "The Doppler effect"], ["Why does a police car change pitch as it goes past?", "The Doppler effect"],
+      ["What is terminal velocity?", "Terminal velocity"], ["Why doesn't someone jumping from a plane keep getting faster?", "Terminal velocity"]
+    ], "compare": [
+      ["Compare Newton's first and second laws", "Newton's first law", "Newton's second law"],
+      ["How are momentum and kinetic energy different?", "Momentum is", "Kinetic energy is"]
+    ], "missing": ["How does a nuclear reactor control fission?", "What is the photoelectric effect?", "How does special relativity affect moving clocks?", "What is the unit of magnetic flux?"] },
+    { "name": "Statistics", "notes": [
+      "The mean is the sum of the values divided by how many there are. It is pulled towards outliers, so a few huge salaries raise it a lot.",
+      "The median is the middle value of sorted data. It hardly moves when one value is extreme, which makes it a better summary of house prices.",
+      "Standard deviation measures how far values typically lie from the mean. In a normal distribution about 68 percent of values fall within one standard deviation.",
+      "A p-value is the probability of seeing results at least this extreme if the null hypothesis is true. A value below 0.05 is often called significant, but it does not prove the effect is large.",
+      "Correlation measures how closely two variables move together, from minus one to one. It does not show cause: ice cream sales and drownings both rise because of hot weather.",
+      "A confidence interval gives a range of plausible values for an unknown quantity. Collecting a larger sample makes the interval narrower.",
+      "Bayes' theorem updates the probability of a belief after new evidence. It explains why a positive test for a rare disease is often a false alarm."
+    ], "ask": [
+      ["How do you calculate the mean?", "The mean is"], ["Why does one billionaire change the average income so much?", "The mean is"],
+      ["What is the median?", "The median is"], ["Which summary should I use if one number is crazy high?", "The median is"],
+      ["What is standard deviation?", "Standard deviation"], ["How do I describe how spread out my data is?", "Standard deviation"],
+      ["What is a p-value?", "A p-value"], ["How do I know if my experiment result was just luck?", "A p-value"],
+      ["What does correlation measure?", "Correlation measures"], ["If two things go up together, does one make the other happen?", "Correlation measures"],
+      ["What is a confidence interval?", "A confidence interval"], ["What do I gain by surveying more people?", "A confidence interval"],
+      ["What is Bayes' theorem?", "Bayes' theorem"], ["Should I panic if I test positive for something almost nobody has?", "Bayes' theorem"]
+    ], "compare": [
+      ["When should I use the mean instead of the median?", "The mean is", "The median is"],
+      ["What is the difference between a p-value and a confidence interval?", "A p-value", "A confidence interval"]
+    ], "missing": ["How does a chi-squared test work?", "What is a Poisson distribution used for?", "How do I do principal component analysis?", "What is the difference between a type one and a type two error?"] },
+    { "name": "Law", "notes": [
+      "A contract needs an offer, an acceptance and consideration, which means each side gives something of value. A promise to make a gift is usually not binding.",
+      "Negligence requires a duty of care, a breach of that duty and damage caused by the breach. A shop that leaves a wet floor unmarked may have to pay a customer who slips.",
+      "In a criminal trial the prosecution must prove guilt beyond reasonable doubt. The accused does not have to prove anything and may stay silent.",
+      "In a civil case the claimant only has to show that a claim is more likely true than not. This lower standard is called the balance of probabilities.",
+      "Precedent means that courts follow earlier decisions of higher courts in similar cases. It keeps the law predictable, although a supreme court can overrule itself.",
+      "Defamation is a false statement that harms someone's reputation. It is called libel when written and slander when spoken, and proving that the statement is true is a full defence.",
+      "Judicial review lets a court check whether a public body acted within its powers. The court can cancel an unlawful decision but does not make a new one itself."
+    ], "ask": [
+      ["What does a contract need?", "A contract needs"], ["Can I sue my uncle for not giving me the car he promised?", "A contract needs"],
+      ["What are the elements of negligence?", "Negligence requires"], ["Who pays if I fall over in a supermarket?", "Negligence requires"],
+      ["What is the standard of proof in a criminal trial?", "In a criminal trial"], ["Does a defendant have to speak up in court?", "In a criminal trial"],
+      ["What is the balance of probabilities?", "In a civil case"], ["How sure must a judge be when one neighbour sues another?", "In a civil case"],
+      ["What does precedent mean?", "Precedent means"], ["Why do judges look at old rulings?", "Precedent means"],
+      ["What is defamation?", "Defamation is"], ["Can I take a newspaper to court for printing lies about me?", "Defamation is"],
+      ["What is judicial review?", "Judicial review"], ["How can I challenge a council that went beyond its authority?", "Judicial review"]
+    ], "compare": [
+      ["How is a criminal trial different from a civil case?", "In a criminal trial", "In a civil case"]
+    ], "missing": ["How does a company register a patent?", "What happens when someone dies without a will?", "What are the rules on extradition?", "How is property divided in a divorce?"] },
+    { "name": "Programming", "notes": [
+      "A stack is a last in, first out collection: the newest item is removed first. Text editors use one to support undo, and programs use one to track function calls.",
+      "A queue is a first in, first out collection: the oldest item is removed first. Printers use one so that documents come out in the order they were sent.",
+      "A linked list stores each item with a pointer to the next one. Inserting in the middle is cheap, but reaching the tenth item means walking past the nine before it.",
+      "Encapsulation keeps an object's data private and exposes methods to change it. Other code then cannot put the object into an invalid state.",
+      "Inheritance lets a class reuse the fields and methods of a parent class. Deep chains of it are hard to change, so composition is often preferred.",
+      "SQL injection happens when user input is pasted into a query as text. Parameterized queries stop it by sending the input separately from the command.",
+      "A race condition occurs when the result depends on which thread runs first. Two withdrawals at the same moment can both read the old balance and overdraw the account.",
+      "Garbage collection frees memory that no variable can reach any more. It prevents many leaks, but it can pause the program while it runs."
+    ], "ask": [
+      ["What is a stack?", "A stack is"], ["How does ctrl z know what to bring back?", "A stack is"],
+      ["What is a queue?", "A queue is"], ["Which structure serves people in the order they arrived?", "A queue is"],
+      ["What is a linked list?", "A linked list"], ["Why is it slow to jump straight to one element in a chain of nodes?", "A linked list"],
+      ["What is encapsulation?", "Encapsulation keeps"], ["How do I stop other classes messing up my variables?", "Encapsulation keeps"],
+      ["What does inheritance do?", "Inheritance lets"], ["How can a Dog type get everything an Animal type already has?", "Inheritance lets"],
+      ["How do you prevent SQL injection?", "SQL injection"], ["How could a hacker use my login form to read the database?", "SQL injection"],
+      ["What is a race condition?", "A race condition"], ["Why did two people manage to spend the same money at once?", "A race condition"],
+      ["What is garbage collection?", "Garbage collection"], ["Who cleans up objects I am finished with?", "Garbage collection"]
+    ], "compare": [
+      ["What is the difference between a stack and a queue?", "A stack is", "A queue is"],
+      ["Compare encapsulation and inheritance", "Encapsulation keeps", "Inheritance lets"]
+    ], "missing": ["How does a compiler do register allocation?", "What is the difference between REST and GraphQL?", "How do I set up a Kubernetes cluster?", "How does quicksort choose a pivot?"] },
+    { "name": "Human biology", "notes": [
+      "The heart has four chambers. The right side pumps blood to the lungs to collect oxygen, and the thicker left side pumps it around the rest of the body.",
+      "Red blood cells carry oxygen using haemoglobin, a protein that contains iron. A lack of iron causes anaemia, which leaves people tired and pale.",
+      "White blood cells defend the body against infection. Some swallow bacteria, while others make antibodies that stick to one particular invader.",
+      "Insulin is a hormone from the pancreas that lowers blood sugar by moving glucose into cells. In type 1 diabetes the body makes almost none, so it must be injected.",
+      "The kidneys filter waste such as urea from the blood and control how much water is lost. On a hot day they make a small amount of dark urine.",
+      "A reflex is an automatic response that passes through the spinal cord instead of the brain. It pulls a hand off a hot pan before any pain is felt.",
+      "Vaccines contain a harmless form of a germ that trains the immune system. Memory cells remain afterwards, so a real infection is beaten much faster."
+    ], "ask": [
+      ["What do the chambers of the heart do?", "The heart has"], ["Why is one half of the heart more muscular?", "The heart has"],
+      ["What is haemoglobin?", "Red blood cells"], ["Why might someone who eats no meat feel exhausted?", "Red blood cells"],
+      ["What do white blood cells do?", "White blood cells"], ["How does my body fight off germs?", "White blood cells"],
+      ["What does insulin do?", "Insulin is"], ["Why do some people need a jab before meals?", "Insulin is"],
+      ["What do the kidneys do?", "The kidneys filter"], ["Why is my pee darker when I have not drunk enough?", "The kidneys filter"],
+      ["What is a reflex?", "A reflex is"], ["How do I move away from something burning without thinking?", "A reflex is"],
+      ["How do vaccines work?", "Vaccines contain"], ["Why does a flu shot stop me getting ill later?", "Vaccines contain"]
+    ], "compare": [
+      ["How do red and white blood cells differ?", "Red blood cells", "White blood cells"]
+    ], "missing": ["How does the liver break down alcohol?", "What causes Parkinson's disease?", "How do the semicircular canals keep balance?", "What does the thyroid gland control?"] },
+    { "name": "Philosophy and politics", "notes": [
+      "Utilitarianism judges an action by its results: the right choice brings the most happiness to the most people. Critics say it could justify harming one innocent person to help many.",
+      "Kant argued that some acts are wrong whatever their results. We should act only on rules we could want everyone to follow, so lying is never acceptable.",
+      "Hobbes believed that life without government would be a war of all against all. People therefore give up freedom to a strong ruler in return for safety.",
+      "Separation of powers divides the state into legislature, executive and judiciary. Each can check the others, so no single person gains total control.",
+      "Proportional representation gives parties seats in line with their share of the vote. It is fair to small parties but often leads to coalition governments.",
+      "First past the post gives the seat to the candidate with the most votes in each area. It tends to produce clear majorities, yet many votes have no effect.",
+      "Descartes doubted everything he could and found one certainty: that he was thinking. From this he concluded that he must exist."
+    ], "ask": [
+      ["What is utilitarianism?", "Utilitarianism judges"], ["Is it okay to sacrifice one person to save five?", "Utilitarianism judges"],
+      ["What did Kant argue?", "Kant argued"], ["Who would say you can't tell even a white lie?", "Kant argued"],
+      ["What did Hobbes believe?", "Hobbes believed"], ["Why would people agree to be ruled at all?", "Hobbes believed"],
+      ["What is separation of powers?", "Separation of powers"], ["What stops a president from becoming a dictator?", "Separation of powers"],
+      ["What is proportional representation?", "Proportional representation"], ["Which voting system helps tiny parties win something?", "Proportional representation"],
+      ["How does first past the post work?", "First past the post"], ["Why do people feel their ballot is wasted in a safe area?", "First past the post"],
+      ["What did Descartes conclude?", "Descartes doubted"], ["How can I be sure I am real?", "Descartes doubted"]
+    ], "compare": [
+      ["How would Kant and a utilitarian disagree about lying?", "Kant argued", "Utilitarianism judges"],
+      ["Compare proportional representation with first past the post", "Proportional representation", "First past the post"]
+    ], "missing": ["What did Nietzsche mean by the will to power?", "How does the electoral college work?", "What is Plato's allegory of the cave?", "How are European Union laws passed?"] },
+    { "name": "Geography", "test": true, "notes": [
+      "Earthquakes happen when plates that were stuck together suddenly slip. The energy spreads out as waves from a point called the focus.",
+      "A volcano forms where magma reaches the surface. Runny lava builds wide, gentle slopes, while sticky lava traps gas and erupts violently.",
+      "A meander is a bend in a river. Water moves fastest on the outside and wears the bank away, while sediment settles on the slower inside.",
+      "Longshore drift moves sand along a beach in a zigzag because waves arrive at an angle. Wooden barriers called groynes are built to slow it down.",
+      "The greenhouse effect warms the planet when gases such as carbon dioxide trap heat leaving the surface. Burning fossil fuels makes it stronger.",
+      "Urbanisation is the growth in the share of people living in cities. When it is faster than house building, informal settlements appear on the edges.",
+      "A rain shadow is a dry area behind a mountain range. Air drops its moisture as it rises over the near side, so little is left for the far side."
+    ], "ask": [
+      ["Why do earthquakes happen?", "Earthquakes happen"], ["What makes the ground suddenly shake?", "Earthquakes happen"],
+      ["How does a volcano form?", "A volcano forms"], ["Why do some eruptions explode and others just ooze?", "A volcano forms"],
+      ["What is a meander?", "A meander is"], ["Why do streams get curvier over the years?", "A meander is"],
+      ["What is longshore drift?", "Longshore drift"], ["What are those wooden fences running into the sea for?", "Longshore drift"],
+      ["What is the greenhouse effect?", "The greenhouse effect"], ["Why is driving petrol cars heating up the world?", "The greenhouse effect"],
+      ["What is urbanisation?", "Urbanisation is"], ["Why do slums grow around big towns?", "Urbanisation is"],
+      ["What is a rain shadow?", "A rain shadow"], ["Why is there a desert right next to the wet side of the hills?", "A rain shadow"]
+    ], "compare": [
+      ["What is the difference between an earthquake and a volcano?", "Earthquakes happen", "A volcano forms"],
+      ["Compare how rivers and waves move sediment", "A meander is", "Longshore drift"]
+    ], "missing": ["How do glaciers carve a fjord?", "What is the demographic transition model?", "How are ocean currents affected by salinity?", "Why does the jet stream shift in winter?"] },
+    { "name": "Psychology", "test": true, "notes": [
+      "Classical conditioning links a neutral signal with something that already causes a response. Pavlov's dogs began to drool at a bell because it had always come before food.",
+      "Operant conditioning changes behaviour through its consequences. Rewards make an action more likely, and punishments make it less likely.",
+      "Working memory holds only a few items for several seconds. Grouping digits into chunks lets people remember a longer phone number.",
+      "Cognitive dissonance is the discomfort of holding beliefs that clash with each other or with behaviour. Smokers may reduce it by deciding that the risks are exaggerated.",
+      "The bystander effect means people are less likely to help when others are present. Each person assumes that somebody else will act.",
+      "Confirmation bias is the habit of noticing evidence that fits what we already think. It makes people read only news that agrees with them.",
+      "REM sleep is the stage in which most vivid dreams occur. The brain is very active, but the muscles are almost paralysed."
+    ], "ask": [
+      ["What is classical conditioning?", "Classical conditioning"], ["Why does my cat come running at the sound of the tin opener?", "Classical conditioning"],
+      ["What is operant conditioning?", "Operant conditioning"], ["Does giving a child a sticker for tidying up work?", "Operant conditioning"],
+      ["How much can working memory hold?", "Working memory"], ["What is a trick for remembering a long string of numbers?", "Working memory"],
+      ["What is cognitive dissonance?", "Cognitive dissonance"], ["Why do people make excuses for habits they know are bad?", "Cognitive dissonance"],
+      ["What is the bystander effect?", "The bystander effect"], ["Why did nobody in the crowd call for an ambulance?", "The bystander effect"],
+      ["What is confirmation bias?", "Confirmation bias"], ["Why do we ignore facts that prove us wrong?", "Confirmation bias"],
+      ["What happens in REM sleep?", "REM sleep"], ["Why can't I move while I am having a nightmare?", "REM sleep"]
+    ], "compare": [
+      ["What is the difference between classical and operant conditioning?", "Classical conditioning", "Operant conditioning"],
+      ["How are confirmation bias and cognitive dissonance related?", "Confirmation bias", "Cognitive dissonance"]
+    ], "missing": ["What did Milgram's obedience study show?", "What are Piaget's stages of development?", "How is schizophrenia treated?", "What are the big five personality traits?"] }
+  ]
+}
